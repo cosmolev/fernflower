@@ -1,10 +1,10 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package org.jetbrains.java.decompiler.manual;
 
-import org.jetbrains.java.decompiler.manual.fixtures.SingleClassesTestBase;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
 import org.jetbrains.java.decompiler.main.extern.ClassFormatException;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
+import org.jetbrains.java.decompiler.manual.fixtures.SingleClassesTestBase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -50,6 +50,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
   @Test public void testExtendsList() { doTest("pkg/TestExtendsList"); }
   @Test public void testMethodParameters() { doTest("pkg/TestMethodParameters"); }
   @Test public void testMethodParametersAttr() { doTest("pkg/TestMethodParametersAttr"); }
+  @Test public void testKeywordParameterNames() { doTest("pkg/TestKeywordParameterNames"); }
   @Test public void testCodeConstructs() { doTest("pkg/TestCodeConstructs"); }
   @Test public void testConstantsAsIs() { doTest("pkg/TestConstantsAsIs"); }
   @Test public void testConstants() {
@@ -64,6 +65,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
   @Test public void testEnum() { doTest("pkg/TestEnum"); }
   @Test public void testDebugSymbols() { doTest("pkg/TestDebugSymbols"); }
   @Test public void testInvalidMethodSignature() { doTest("InvalidMethodSignature"); }
+  @Test public void testArrayClone() { doTest("NPC"); }
   @Test public void testAnonymousClassConstructor() { doTest("pkg/TestAnonymousClassConstructor"); }
   @Test public void testInnerClassConstructor() { doTest("pkg/TestInnerClassConstructor"); }
   @Test public void testInnerClassConstructor11() { doTest("v11/TestInnerClassConstructor"); }
@@ -196,6 +198,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
   @Test public void testCustomSyntheticRecords() { doTest("pkg/TestCustomSyntheticRecords"); }
   @Test public void testFinally() { doTest("pkg/TestFinally"); }
   @Test public void testEnumInit() { doTest("pkg/TestEnumInit"); }
+  @Test public void testLocalEnum() { doTest("pkg/TestLocalEnum"); }
   @Test public void testGenericInit() { doTest("pkg/TestInitGeneric"); }
   @Test public void testNotNullRecord() { doTest("pkg/TestNotNullRecord"); }
   @Test public void testNestedInheritor() { doTest("pkg/TestNestedInheritor"); }
@@ -209,4 +212,6 @@ public class SingleClassesTest extends SingleClassesTestBase {
   @Test public void testTernaryBoxingStatement() { doTest("pkg/TestTernaryBoxingStatement"); }
   @Test public void testDoubleCompoundOr() { doTest("pkg/TestDoubleCompoundOr"); }
   @Test public void testDoubleCompoundXor() { doTest("pkg/TestDoubleCompoundXor"); }
+  @Test public void testKeywordMethodNames() { doTest("pkg/TestKeywordMethodNames"); }
+  @Test public void testAnnotationArrayClassValues() { doTest("pkg/TestAnnotationArrayClassValues"); }
 }

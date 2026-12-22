@@ -1,4 +1,4 @@
-// Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package org.jetbrains.java.decompiler.main;
 
 import org.jetbrains.annotations.NotNull;
@@ -54,6 +54,7 @@ import org.jetbrains.java.decompiler.struct.gen.generics.GenericMethodDescriptor
 import org.jetbrains.java.decompiler.struct.gen.generics.GenericType;
 import org.jetbrains.java.decompiler.util.InterpreterUtil;
 import org.jetbrains.java.decompiler.util.TextBuffer;
+import org.jetbrains.java.decompiler.util.TextUtil;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -62,6 +63,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -465,7 +467,7 @@ public class ClassWriter {
     int flags = node.type == ClassNode.CLASS_ROOT ? cl.getAccessFlags() : node.access;
     boolean isDeprecated = cl.hasAttribute(StructGeneralAttribute.ATTRIBUTE_DEPRECATED);
     boolean isSynthetic = (flags & CodeConstants.ACC_SYNTHETIC) != 0 || cl.hasAttribute(StructGeneralAttribute.ATTRIBUTE_SYNTHETIC);
-    boolean isEnum = DecompilerContext.getOption(IFernflowerPreferences.DECOMPILE_ENUM) && (flags & CodeConstants.ACC_ENUM) != 0;
+    boolean isEnum = DecompilerContext.getOption(IFernflowerPreferences.DECOMPILE_ENUM) && cl.hasModifier(CodeConstants.ACC_ENUM);
     boolean isInterface = (flags & CodeConstants.ACC_INTERFACE) != 0;
     boolean isAnnotation = (flags & CodeConstants.ACC_ANNOTATION) != 0;
 
@@ -564,15 +566,15 @@ public class ClassWriter {
     }
 
     if (!isAnnotation) {
-      int[] interfaces = cl.getInterfaces();
-      if (interfaces.length > 0) {
+      int interfaceCount = descriptor != null ? descriptor.superinterfaces.size() : cl.getInterfaces().length;
+      if (interfaceCount > 0) {
         buffer.append(isInterface ? "extends " : "implements ");
-        for (int i = 0; i < interfaces.length; i++) {
+        for (int i = 0; i < interfaceCount; i++) {
           if (i > 0) {
             buffer.append(", ");
           }
           List<TypeAnnotation> superTypeAnnotations = TargetInfo.SupertypeTarget.extract(typeAnnotations, i);
-          buffer.append(ExprProcessor.getCastTypeName(descriptor == null ? new VarType(cl.getInterface(i), true) : descriptor.superinterfaces.get(i), TypeAnnotationWriteHelper.create(superTypeAnnotations)));
+          buffer.append(ExprProcessor.getCastTypeName(descriptor != null ? descriptor.superinterfaces.get(i) : new VarType(cl.getInterface(i), true), TypeAnnotationWriteHelper.create(superTypeAnnotations)));
         }
         buffer.append(' ');
       }
@@ -859,7 +861,14 @@ public class ClassWriter {
           buffer.append(' ');
         }
 
-        buffer.append(toValidJavaIdentifier(name));
+        String javaName = toValidJavaIdentifier(name, mt.getBytecodeVersion());
+        buffer.append(javaName);
+        if (!Objects.equals(javaName, name)) {
+          buffer.append("/* $FF was: ").append(name).append("*/");
+        }
+        if (!init) {
+          DecompilerContext.getBytecodeSourceMapper().addMethodName(cl.qualifiedName, javaName, name);
+        }
         if (!compact) {
         buffer.append('(');
 
@@ -1272,8 +1281,11 @@ public class ClassWriter {
     }
   }
 
-  private static String toValidJavaIdentifier(String name) {
+  private static String toValidJavaIdentifier(String name, int version) {
     if (name == null || name.isEmpty()) return name;
+    if (TextUtil.isKeyword(name, version)) {
+      return "$$" + name;
+    }
 
     boolean changed = false;
     StringBuilder res = new StringBuilder(name.length());
@@ -1291,7 +1303,7 @@ public class ClassWriter {
     if (!changed) {
       return name;
     }
-    return res.append("/* $FF was: ").append(name).append("*/").toString();
+    return res.toString();
   }
 
   private static void recordComponentToJava(StructRecordComponent cd, TextBuffer buffer, boolean varArgComponent) {
