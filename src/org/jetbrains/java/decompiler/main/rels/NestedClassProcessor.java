@@ -229,7 +229,9 @@ public class NestedClassProcessor {
         child.parent = null;
         setEnclosing.remove(node.classStruct.qualifiedName);
 
-//        boolean hasEnclosing = !setEnclosing.isEmpty() && insertNestedClass(root, child);
+        if (!setEnclosing.isEmpty()) {
+          insertNestedClass(root, child);
+        }
 //
 //        if (!hasEnclosing) {
 //          if (child.type == ClassNode.CLASS_ANONYMOUS) {
