@@ -40,7 +40,9 @@ public class BulkDecompilationTest {
     decompiler.addSource(classes.toFile());
     decompiler.decompileContext();
 
-    assertFilesEqual(fixture.getTestDataDir().resolve("bulk"), fixture.getTargetDir());
+    // this fork copies non-class files from archives only, so compare just the package
+    assertFilesEqual(fixture.getTestDataDir().resolve("bulk/pkg/Main.java"), fixture.getTargetDir().resolve("pkg/Main.java"));
+    assertFilesEqual(fixture.getTestDataDir().resolve("bulk/pkg/res/Loader.java"), fixture.getTargetDir().resolve("pkg/res/Loader.java"));
   }
 
   @Test
@@ -64,10 +66,8 @@ public class BulkDecompilationTest {
     decompiler.addSource(fixture.getTestDataDir().resolve(jarName).toFile());
     decompiler.decompileContext();
 
-    var unpacked = fixture.getTempDir().resolve("unpacked");
-    unpack(fixture.getTargetDir().resolve(jarName), unpacked);
-
-    assertFilesEqual(fixture.getTestDataDir().resolve(name), unpacked);
+    // this fork writes the content of an archive into a folder named like the archive
+    assertFilesEqual(fixture.getTestDataDir().resolve(name), fixture.getTargetDir().resolve(jarName));
   }
 
   private static void unpack(Path archive, Path targetDir) {

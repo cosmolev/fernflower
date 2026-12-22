@@ -4,6 +4,8 @@ package org.jetbrains.java.decompiler.roundTrip.fixtures;
 import org.jetbrains.java.decompiler.main.extern.IResultSaver;
 
 import java.util.jar.Manifest;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * An {@link IResultSaver} that captures the decompiled source from
@@ -13,6 +15,7 @@ public final class DecompilerResultSaver implements IResultSaver {
   private String content;
 
   @Override public void saveFolder(String path) {}
+  @Override public void copyFileEntry(ZipFile zipFile, ZipEntry entry, String path, String entryName) {}
   @Override public void copyFile(String source, String path, String entryName) {}
   @Override public void createArchive(String path, String archiveName, Manifest manifest) {}
   @Override public void saveDirEntry(String path, String archiveName, String entryName) {}
