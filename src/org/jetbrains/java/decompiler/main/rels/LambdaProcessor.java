@@ -30,6 +30,10 @@ public class LambdaProcessor {
   @SuppressWarnings("SpellCheckingInspection") private static final String JAVAC_LAMBDA_ALT_METHOD = "altMetafactory";
 
   public void processClass(ClassNode node) throws IOException {
+    // A class is processed once per archive entry that declares it. Lambda nodes left from an earlier entry would each
+    // get a full set of lambdas of their own here, so the tree would grow exponentially with the number of entries.
+    node.nested.removeIf(child -> child.type == ClassNode.CLASS_LAMBDA);
+
     for (ClassNode child : node.nested) {
       processClass(child);
     }
